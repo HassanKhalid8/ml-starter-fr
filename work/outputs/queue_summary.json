@@ -1,0 +1,228 @@
+{
+  "pages_scored": 16299,
+  "at_or_above_gate": 1627,
+  "actions": {
+    "Monitor": 13188,
+    "Monitor - likely post-spike normalisation": 906,
+    "Refresh review - content update": 879,
+    "Protect - do not disturb a growing asset": 578,
+    "Snippet review - title / meta / intent match": 467,
+    "Watch - recent gain may unwind": 274,
+    "On-page engagement review": 7
+  },
+  "confidence": {
+    "low": 14763,
+    "medium": 1147,
+    "high": 389
+  },
+  "states": {
+    "sustained_erosion": 6356,
+    "stable": 4059,
+    "new_drop": 2162,
+    "recovering": 1363,
+    "growing": 1255,
+    "post_spike_normalising": 1104
+  },
+  "top20": [
+    {
+      "rank": 1,
+      "page": "content_a02351...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "medium",
+      "p_decline": 0.614,
+      "imp_w3": 212015,
+      "state": "recovering",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|weak_engagement|recent_gain"
+    },
+    {
+      "rank": 2,
+      "page": "content_4a6607...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "medium",
+      "p_decline": 0.616,
+      "imp_w3": 122303,
+      "state": "recovering",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|weak_engagement|recent_gain"
+    },
+    {
+      "rank": 3,
+      "page": "content_c8e9d6...",
+      "action": "Snippet review - title / meta / intent match",
+      "confidence": "high",
+      "p_decline": 0.764,
+      "imp_w3": 63326,
+      "state": "post_spike_normalising",
+      "reason_codes": "model_decline_risk|high_exposure|post_spike|falling_faster_than_site|ctr_below_tier"
+    },
+    {
+      "rank": 4,
+      "page": "content_109f8f...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "medium",
+      "p_decline": 0.635,
+      "imp_w3": 43343,
+      "state": "recovering",
+      "reason_codes": "model_decline_risk|high_exposure|recent_gain"
+    },
+    {
+      "rank": 5,
+      "page": "content_398818...",
+      "action": "Snippet review - title / meta / intent match",
+      "confidence": "high",
+      "p_decline": 0.782,
+      "imp_w3": 37677,
+      "state": "post_spike_normalising",
+      "reason_codes": "model_decline_risk|high_exposure|post_spike|falling_faster_than_site|young_page|ctr_below_tier"
+    },
+    {
+      "rank": 6,
+      "page": "content_013a5d...",
+      "action": "Refresh review - content update",
+      "confidence": "medium",
+      "p_decline": 0.624,
+      "imp_w3": 23684,
+      "state": "stable",
+      "reason_codes": "model_decline_risk|high_exposure|young_page"
+    },
+    {
+      "rank": 7,
+      "page": "content_54baba...",
+      "action": "Refresh review - content update",
+      "confidence": "high",
+      "p_decline": 0.679,
+      "imp_w3": 22631,
+      "state": "sustained_erosion",
+      "reason_codes": "model_decline_risk|high_exposure|sustained_erosion|falling_faster_than_site|weak_engagement"
+    },
+    {
+      "rank": 8,
+      "page": "content_15932f...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "high",
+      "p_decline": 0.694,
+      "imp_w3": 20711,
+      "state": "recovering",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+    },
+    {
+      "rank": 9,
+      "page": "content_b589cc...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "high",
+      "p_decline": 0.668,
+      "imp_w3": 20375,
+      "state": "recovering",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+    },
+    {
+      "rank": 10,
+      "page": "content_f8de7d...",
+      "action": "Refresh review - content update",
+      "confidence": "medium",
+      "p_decline": 0.621,
+      "imp_w3": 20325,
+      "state": "sustained_erosion",
+      "reason_codes": "model_decline_risk|high_exposure|sustained_erosion|falling_faster_than_site|young_page|weak_engagement"
+    },
+    {
+      "rank": 11,
+      "page": "content_d274ac...",
+      "action": "Snippet review - title / meta / intent match",
+      "confidence": "high",
+      "p_decline": 0.654,
+      "imp_w3": 19969,
+      "state": "stable",
+      "reason_codes": "model_decline_risk|high_exposure|ctr_below_tier"
+    },
+    {
+      "rank": 12,
+      "page": "content_412f4c...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "high",
+      "p_decline": 0.735,
+      "imp_w3": 19455,
+      "state": "growing",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+    },
+    {
+      "rank": 13,
+      "page": "content_dd6352...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "high",
+      "p_decline": 0.768,
+      "imp_w3": 19341,
+      "state": "growing",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+    },
+    {
+      "rank": 14,
+      "page": "content_e5f459...",
+      "action": "Snippet review - title / meta / intent match",
+      "confidence": "high",
+      "p_decline": 0.808,
+      "imp_w3": 17485,
+      "state": "post_spike_normalising",
+      "reason_codes": "model_decline_risk|high_exposure|post_spike|young_page|ctr_below_tier"
+    },
+    {
+      "rank": 15,
+      "page": "content_bcf8e8...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "high",
+      "p_decline": 0.806,
+      "imp_w3": 16492,
+      "state": "recovering",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|recent_gain"
+    },
+    {
+      "rank": 16,
+      "page": "content_b49efa...",
+      "action": "Snippet review - title / meta / intent match",
+      "confidence": "medium",
+      "p_decline": 0.624,
+      "imp_w3": 16418,
+      "state": "stable",
+      "reason_codes": "model_decline_risk|high_exposure|ctr_below_tier|weak_engagement"
+    },
+    {
+      "rank": 17,
+      "page": "content_453722...",
+      "action": "Snippet review - title / meta / intent match",
+      "confidence": "high",
+      "p_decline": 0.72,
+      "imp_w3": 15471,
+      "state": "sustained_erosion",
+      "reason_codes": "model_decline_risk|high_exposure|sustained_erosion|falling_faster_than_site|young_page|ctr_below_tier"
+    },
+    {
+      "rank": 18,
+      "page": "content_fa6b37...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "medium",
+      "p_decline": 0.628,
+      "imp_w3": 13123,
+      "state": "growing",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+    },
+    {
+      "rank": 19,
+      "page": "content_df7184...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "high",
+      "p_decline": 0.843,
+      "imp_w3": 12985,
+      "state": "growing",
+      "reason_codes": "model_decline_risk|high_exposure|recent_gain"
+    },
+    {
+      "rank": 20,
+      "page": "content_339b35...",
+      "action": "Watch - recent gain may unwind",
+      "confidence": "high",
+      "p_decline": 0.692,
+      "imp_w3": 11407,
+      "state": "recovering",
+      "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+    }
+  ]
+}

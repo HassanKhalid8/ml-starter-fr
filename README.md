@@ -1,5 +1,16 @@
 # FlyRank ML Internship — Starter Repo
 
+> **My capstone — Hassan Khalid · Refresh / Content Opportunity Scoring**
+>
+> 📄 **Paper:** [Which pages fall behind their own site next month?](https://hassankhalid8.github.io/ml-starter-fr/)
+> · **Notebook:** [`work/notebooks/capstone.ipynb`](work/notebooks/capstone.ipynb)
+> · **Report:** [`work/capstone_report.md`](work/capstone_report.md)
+> · **Weekly work:** [`work/notebooks/`](work/notebooks/)
+>
+> A window-safe early-warning queue: on 30 held-out sites it ranks pages that go on to fall behind
+> their own site at Precision@100 = 0.67 (base rate 0.45, best transparent rule 0.49), and 0.72 when
+> trained only on the previous month. Built on the [FlyRank ML Internship dataset](https://flyrank.ai).
+
 **Applied Search Intelligence: Google Search Ranking & Discoverability**
 
 This is the starting point for the FlyRank ML Internship. You **clone it into your own public

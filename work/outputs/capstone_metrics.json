@@ -1,0 +1,539 @@
+{
+  "headline": {
+    "pages": 18010,
+    "clients": 30,
+    "base_rate": 0.4522,
+    "model": {
+      "roc_auc": 0.6495,
+      "avg_precision": 0.5707,
+      "p_at_20": 0.55,
+      "p_at_50": 0.66,
+      "p_at_100": 0.67,
+      "p_at_500": 0.642,
+      "base_rate": 0.4522
+    },
+    "strict": {
+      "roc_auc": 0.6264,
+      "avg_precision": 0.5717,
+      "p_at_20": 0.85,
+      "p_at_50": 0.78,
+      "p_at_100": 0.72,
+      "p_at_500": 0.704,
+      "base_rate": 0.4522
+    },
+    "best_rule": {
+      "roc_auc": 0.5524,
+      "avg_precision": 0.4983,
+      "p_at_20": 0.3,
+      "p_at_50": 0.5,
+      "p_at_100": 0.43,
+      "p_at_500": 0.486,
+      "base_rate": 0.4522
+    },
+    "random": {
+      "roc_auc": 0.6903,
+      "avg_precision": 0.62,
+      "p_at_20": 0.65,
+      "p_at_50": 0.76,
+      "p_at_100": 0.75,
+      "p_at_500": 0.734,
+      "base_rate": 0.4522
+    }
+  },
+  "results": {
+    "Volume rule (biggest pages first)": {
+      "roc_auc": 0.4468,
+      "avg_precision": 0.4075,
+      "p_at_20": 0.35,
+      "p_at_50": 0.34,
+      "p_at_100": 0.3,
+      "p_at_500": 0.282,
+      "base_rate": 0.4522
+    },
+    "Momentum rule (already falling first)": {
+      "roc_auc": 0.5524,
+      "avg_precision": 0.4983,
+      "p_at_20": 0.3,
+      "p_at_50": 0.5,
+      "p_at_100": 0.43,
+      "p_at_500": 0.486,
+      "base_rate": 0.4522
+    },
+    "Refresh rule (starter score, window-safe)": {
+      "roc_auc": 0.4306,
+      "avg_precision": 0.4083,
+      "p_at_20": 0.4,
+      "p_at_50": 0.46,
+      "p_at_100": 0.49,
+      "p_at_500": 0.364,
+      "base_rate": 0.4522
+    },
+    "Logistic regression (capstone)": {
+      "roc_auc": 0.6495,
+      "avg_precision": 0.5707,
+      "p_at_20": 0.55,
+      "p_at_50": 0.66,
+      "p_at_100": 0.67,
+      "p_at_500": 0.642,
+      "base_rate": 0.4522
+    },
+    "Gradient boosting (challenger)": {
+      "roc_auc": 0.6313,
+      "avg_precision": 0.552,
+      "p_at_20": 0.5,
+      "p_at_50": 0.6,
+      "p_at_100": 0.59,
+      "p_at_500": 0.598,
+      "base_rate": 0.4522
+    },
+    "Strict time-forward test (logistic)": {
+      "roc_auc": 0.6264,
+      "avg_precision": 0.5717,
+      "p_at_20": 0.85,
+      "p_at_50": 0.78,
+      "p_at_100": 0.72,
+      "p_at_500": 0.704,
+      "base_rate": 0.4522
+    },
+    "Random split (memorization check)": {
+      "roc_auc": 0.6903,
+      "avg_precision": 0.62,
+      "p_at_20": 0.65,
+      "p_at_50": 0.76,
+      "p_at_100": 0.75,
+      "p_at_500": 0.734,
+      "base_rate": 0.4522
+    },
+    "Queue policy: risk gate, then exposure": {
+      "roc_auc": 0.5107,
+      "avg_precision": 0.4987,
+      "p_at_20": 0.6,
+      "p_at_50": 0.68,
+      "p_at_100": 0.7,
+      "p_at_500": 0.656,
+      "base_rate": 0.4522
+    }
+  },
+  "leakage": [
+    {
+      "name": "Window-safe features (final)",
+      "roc_auc": 0.6495,
+      "p_at_100": 0.67
+    },
+    {
+      "name": "+ avg_position (90-day)",
+      "roc_auc": 0.6541,
+      "p_at_100": 0.73
+    },
+    {
+      "name": "+ 90-day totals",
+      "roc_auc": 0.8611,
+      "p_at_100": 0.99
+    },
+    {
+      "name": "+ trend_pct (label window)",
+      "roc_auc": 0.9035,
+      "p_at_100": 1.0
+    },
+    {
+      "name": "+ planted label (harness check)",
+      "roc_auc": 1.0,
+      "p_at_100": 1.0
+    }
+  ],
+  "pk_curve": {
+    "k": [
+      10,
+      20,
+      30,
+      50,
+      75,
+      100,
+      150,
+      200,
+      300,
+      500,
+      750,
+      1000,
+      1500,
+      2000
+    ],
+    "base_rate": 0.4522,
+    "series": [
+      {
+        "name": "Capstone model (client-grouped CV)",
+        "values": [
+          0.5,
+          0.55,
+          0.6,
+          0.66,
+          0.6667,
+          0.67,
+          0.6533,
+          0.65,
+          0.6433,
+          0.642,
+          0.6387,
+          0.614,
+          0.6113,
+          0.607
+        ]
+      },
+      {
+        "name": "Strict time-forward test",
+        "values": [
+          0.9,
+          0.85,
+          0.8333,
+          0.78,
+          0.7333,
+          0.72,
+          0.7533,
+          0.735,
+          0.7233,
+          0.704,
+          0.6973,
+          0.692,
+          0.6687,
+          0.653
+        ]
+      },
+      {
+        "name": "Momentum rule",
+        "values": [
+          0.2,
+          0.3,
+          0.4333,
+          0.5,
+          0.48,
+          0.43,
+          0.3933,
+          0.475,
+          0.4767,
+          0.486,
+          0.4947,
+          0.507,
+          0.5287,
+          0.536
+        ]
+      },
+      {
+        "name": "Refresh rule (starter, window-safe)",
+        "values": [
+          0.4,
+          0.4,
+          0.5,
+          0.46,
+          0.4933,
+          0.49,
+          0.4133,
+          0.39,
+          0.3667,
+          0.364,
+          0.356,
+          0.364,
+          0.37,
+          0.373
+        ]
+      }
+    ]
+  },
+  "validation": [
+    {
+      "name": "Random split",
+      "roc_auc": 0.6903,
+      "p_at_100": 0.75
+    },
+    {
+      "name": "Client-grouped CV",
+      "roc_auc": 0.6495,
+      "p_at_100": 0.67
+    },
+    {
+      "name": "Strict time-forward",
+      "roc_auc": 0.6264,
+      "p_at_100": 0.72
+    }
+  ],
+  "coefficients": [
+    {
+      "feature": "log_cli_cur",
+      "coef": -0.408
+    },
+    {
+      "feature": "log_cli_prev",
+      "coef": -0.352
+    },
+    {
+      "feature": "age_days",
+      "coef": -0.302
+    },
+    {
+      "feature": "log_imp_prev",
+      "coef": -0.258
+    },
+    {
+      "feature": "intent_unknown",
+      "coef": -0.117
+    },
+    {
+      "feature": "ctr_cur",
+      "coef": 0.042
+    },
+    {
+      "feature": "type_feedly",
+      "coef": 0.047
+    },
+    {
+      "feature": "intent_transactional",
+      "coef": 0.049
+    },
+    {
+      "feature": "has_word_count",
+      "coef": 0.254
+    },
+    {
+      "feature": "log_imp_cur",
+      "coef": 0.704
+    }
+  ],
+  "age": [
+    {
+      "band": "<90",
+      "rate": 0.5167,
+      "n": 3422
+    },
+    {
+      "band": "90-180",
+      "rate": 0.5668,
+      "n": 4079
+    },
+    {
+      "band": "180-270",
+      "rate": 0.4479,
+      "n": 3845
+    },
+    {
+      "band": "270-365",
+      "rate": 0.4187,
+      "n": 2763
+    },
+    {
+      "band": "365+",
+      "rate": 0.3038,
+      "n": 3901
+    }
+  ],
+  "calibration": [
+    {
+      "decile": 1,
+      "predicted": 0.161,
+      "observed": 0.203
+    },
+    {
+      "decile": 2,
+      "predicted": 0.265,
+      "observed": 0.305
+    },
+    {
+      "decile": 3,
+      "predicted": 0.327,
+      "observed": 0.37
+    },
+    {
+      "decile": 4,
+      "predicted": 0.375,
+      "observed": 0.395
+    },
+    {
+      "decile": 5,
+      "predicted": 0.417,
+      "observed": 0.426
+    },
+    {
+      "decile": 6,
+      "predicted": 0.458,
+      "observed": 0.483
+    },
+    {
+      "decile": 7,
+      "predicted": 0.501,
+      "observed": 0.54
+    },
+    {
+      "decile": 8,
+      "predicted": 0.552,
+      "observed": 0.594
+    },
+    {
+      "decile": 9,
+      "predicted": 0.613,
+      "observed": 0.596
+    },
+    {
+      "decile": 10,
+      "predicted": 0.711,
+      "observed": 0.609
+    }
+  ],
+  "queue": {
+    "pages": 16299,
+    "at_gate": 1627,
+    "actions": {
+      "Monitor": 13188,
+      "Monitor - likely post-spike normalisation": 906,
+      "Refresh review - content update": 879,
+      "Protect - do not disturb a growing asset": 578,
+      "Snippet review - title / meta / intent match": 467,
+      "Watch - recent gain may unwind": 274,
+      "On-page engagement review": 7
+    },
+    "confidence": {
+      "low": 14763,
+      "medium": 1147,
+      "high": 389
+    },
+    "top": [
+      {
+        "page": "content_a02351...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "medium",
+        "p_decline": 0.614,
+        "imp_w3": 212015,
+        "state": "recovering",
+        "reason_codes": "model_decline_risk|high_exposure|young_page|weak_engagement|recent_gain"
+      },
+      {
+        "page": "content_4a6607...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "medium",
+        "p_decline": 0.616,
+        "imp_w3": 122303,
+        "state": "recovering",
+        "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|weak_engagement|recent_gain"
+      },
+      {
+        "page": "content_c8e9d6...",
+        "action": "Snippet review - title / meta / intent match",
+        "confidence": "high",
+        "p_decline": 0.764,
+        "imp_w3": 63326,
+        "state": "post_spike_normalising",
+        "reason_codes": "model_decline_risk|high_exposure|post_spike|falling_faster_than_site|ctr_below_tier"
+      },
+      {
+        "page": "content_109f8f...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "medium",
+        "p_decline": 0.635,
+        "imp_w3": 43343,
+        "state": "recovering",
+        "reason_codes": "model_decline_risk|high_exposure|recent_gain"
+      },
+      {
+        "page": "content_398818...",
+        "action": "Snippet review - title / meta / intent match",
+        "confidence": "high",
+        "p_decline": 0.782,
+        "imp_w3": 37677,
+        "state": "post_spike_normalising",
+        "reason_codes": "model_decline_risk|high_exposure|post_spike|falling_faster_than_site|young_page|ctr_below_tier"
+      },
+      {
+        "page": "content_013a5d...",
+        "action": "Refresh review - content update",
+        "confidence": "medium",
+        "p_decline": 0.624,
+        "imp_w3": 23684,
+        "state": "stable",
+        "reason_codes": "model_decline_risk|high_exposure|young_page"
+      },
+      {
+        "page": "content_54baba...",
+        "action": "Refresh review - content update",
+        "confidence": "high",
+        "p_decline": 0.679,
+        "imp_w3": 22631,
+        "state": "sustained_erosion",
+        "reason_codes": "model_decline_risk|high_exposure|sustained_erosion|falling_faster_than_site|weak_engagement"
+      },
+      {
+        "page": "content_15932f...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "high",
+        "p_decline": 0.694,
+        "imp_w3": 20711,
+        "state": "recovering",
+        "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+      },
+      {
+        "page": "content_b589cc...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "high",
+        "p_decline": 0.668,
+        "imp_w3": 20375,
+        "state": "recovering",
+        "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+      },
+      {
+        "page": "content_f8de7d...",
+        "action": "Refresh review - content update",
+        "confidence": "medium",
+        "p_decline": 0.621,
+        "imp_w3": 20325,
+        "state": "sustained_erosion",
+        "reason_codes": "model_decline_risk|high_exposure|sustained_erosion|falling_faster_than_site|young_page|weak_engagement"
+      },
+      {
+        "page": "content_d274ac...",
+        "action": "Snippet review - title / meta / intent match",
+        "confidence": "high",
+        "p_decline": 0.654,
+        "imp_w3": 19969,
+        "state": "stable",
+        "reason_codes": "model_decline_risk|high_exposure|ctr_below_tier"
+      },
+      {
+        "page": "content_412f4c...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "high",
+        "p_decline": 0.735,
+        "imp_w3": 19455,
+        "state": "growing",
+        "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+      },
+      {
+        "page": "content_dd6352...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "high",
+        "p_decline": 0.768,
+        "imp_w3": 19341,
+        "state": "growing",
+        "reason_codes": "model_decline_risk|high_exposure|young_page|ctr_below_tier|recent_gain"
+      },
+      {
+        "page": "content_e5f459...",
+        "action": "Snippet review - title / meta / intent match",
+        "confidence": "high",
+        "p_decline": 0.808,
+        "imp_w3": 17485,
+        "state": "post_spike_normalising",
+        "reason_codes": "model_decline_risk|high_exposure|post_spike|young_page|ctr_below_tier"
+      },
+      {
+        "page": "content_bcf8e8...",
+        "action": "Watch - recent gain may unwind",
+        "confidence": "high",
+        "p_decline": 0.806,
+        "imp_w3": 16492,
+        "state": "recovering",
+        "reason_codes": "model_decline_risk|high_exposure|young_page|recent_gain"
+      }
+    ]
+  },
+  "secondary_label": {
+    "base_rate": 0.6158,
+    "roc_auc": 0.6423,
+    "p_at_100": 0.85
+  }
+}

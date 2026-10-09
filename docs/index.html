@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falling Behind Next Month</title>
+<meta name="description" content="Which pages fall behind their own site next month? A window-safe early-warning queue for content refresh, built on the FlyRank ML Internship dataset.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fcfcfb;
+  --surface: #ffffff;
+  --surface-2: #f4f3f0;
+  --border: #e3e2de;
+  --text: #16161a;
+  --text-2: #52514e;
+  --text-3: #7a7974;
+  --accent: #1c5cab;
+  --grid: #ebeae6;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --neutral: #a3a29c;
+  --div-neg: #2a78d6;
+  --div-pos: #e34948;
+  --code-bg: #f4f3f0;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141413; --surface: #1a1a19; --surface-2: #232321; --border: #33332f;
+    --text: #f4f3ee; --text-2: #c3c2b7; --text-3: #94938a; --accent: #86b6ef; --grid: #2c2c29;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --neutral: #6f6e68; --div-neg: #3987e5; --div-pos: #e66767; --code-bg: #232321;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141413; --surface: #1a1a19; --surface-2: #232321; --border: #33332f;
+  --text: #f4f3ee; --text-2: #c3c2b7; --text-3: #94938a; --accent: #86b6ef; --grid: #2c2c29;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --neutral: #6f6e68; --div-neg: #3987e5; --div-pos: #e66767; --code-bg: #232321;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 18px/1.65 "Source Serif 4", Georgia, serif;
+  font-optical-sizing: auto;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.wide { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header.top {
+  border-bottom: 1px solid var(--border); background: var(--surface);
+  font: 500 13px/1.4 Inter, system-ui, sans-serif; color: var(--text-2);
+}
+header.top .wide { display: flex; gap: 16px; align-items: center; justify-content: space-between; min-height: 52px; flex-wrap: wrap; }
+header.top nav { display: flex; gap: 14px; flex-wrap: wrap; }
+header.top a { color: var(--text-2); text-decoration: none; }
+header.top a:hover { color: var(--text); }
+.theme-btn {
+  font: inherit; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 12px; cursor: pointer;
+}
+.hero { padding-top: 56px; padding-bottom: 8px; }
+.kicker { font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+h1 { font-weight: 700; font-size: clamp(30px, 5.2vw, 46px); line-height: 1.12; letter-spacing: -.015em; margin: 0 0 18px; }
+.byline { font: 400 14px/1.6 Inter, system-ui, sans-serif; color: var(--text-2); margin: 0 0 28px; }
+.byline strong { color: var(--text); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 8px 0 32px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 14px 12px; box-shadow: var(--shadow); }
+.tile .v { font: 700 28px/1.1 Inter, system-ui, sans-serif; letter-spacing: -.02em; }
+.tile .v small { font-size: 14px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }
+.tile .l { font: 400 12.5px/1.4 Inter, system-ui, sans-serif; color: var(--text-2); margin-top: 6px; }
+.abstract { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 22px; box-shadow: var(--shadow); }
+.abstract h2 { margin: 0 0 8px; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.abstract p { margin: 0; }
+main section { padding-top: 40px; }
+h2 { font-size: 28px; line-height: 1.25; margin: 0 0 14px; letter-spacing: -.01em; }
+h2 .n { color: var(--text-3); font-weight: 400; margin-right: 6px; }
+h3 { font: 600 17px/1.4 Inter, system-ui, sans-serif; margin: 28px 0 8px; }
+p { margin: 0 0 16px; }
+ul, ol { padding-left: 22px; margin: 0 0 16px; }
+li { margin: 4px 0; }
+code { font: 14.5px/1.5 "JetBrains Mono", ui-monospace, monospace; background: var(--code-bg); border-radius: 4px; padding: 1px 5px; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.6 "JetBrains Mono", ui-monospace, monospace; margin: 0 0 16px; }
+pre code { background: none; padding: 0; font: inherit; }
+.callout { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; margin: 0 0 18px; font-size: 16.5px; }
+figure { margin: 26px 0 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 18px 14px; box-shadow: var(--shadow); }
+figure .ftitle { font: 600 15px/1.4 Inter, system-ui, sans-serif; margin: 0 0 2px; }
+figure .fsub { font: 400 13px/1.45 Inter, system-ui, sans-serif; color: var(--text-2); margin: 0 0 10px; }
+figcaption { font: 400 14px/1.55 Inter, system-ui, sans-serif; color: var(--text-2); margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+figcaption b { color: var(--text); }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: Inter, system-ui, sans-serif; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 12.5px/1.4 Inter, system-ui, sans-serif; color: var(--text-2); margin: 0 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.sq { width: 10px; height: 10px; border-radius: 3px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--neutral) 0 4px, transparent 4px 7px) !important; }
+.tip {
+  position: absolute; pointer-events: none; z-index: 5; min-width: 150px; max-width: 260px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.14); padding: 8px 10px; font: 400 12.5px/1.45 Inter, system-ui, sans-serif;
+  opacity: 0; transition: opacity .12s; white-space: nowrap;
+}
+.tip b { font-weight: 600; }
+.tip .row { display: flex; justify-content: space-between; gap: 12px; }
+.tip .row i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.tw { overflow-x: auto; margin: 0 0 18px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font: 400 13.5px/1.45 Inter, system-ui, sans-serif; }
+th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+td.l, th.l { text-align: left; }
+thead th { font-weight: 600; color: var(--text-2); background: var(--surface-2); font-size: 12.5px; }
+tbody tr:last-child td { border-bottom: none; }
+tr.hl td { background: color-mix(in srgb, var(--series-1) 9%, transparent); font-weight: 600; }
+td.wrap { white-space: normal; min-width: 220px; }
+.pill { display: inline-block; font: 500 11.5px/1.5 Inter, system-ui, sans-serif; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+.pill.high { color: var(--text); border-color: var(--series-1); }
+.codes { font: 400 11.5px/1.5 "JetBrains Mono", ui-monospace, monospace; color: var(--text-2); white-space: normal; min-width: 240px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 16px; }
+.card h4 { margin: 0 0 6px; font: 600 14.5px/1.4 Inter, system-ui, sans-serif; }
+.card p { margin: 0; color: var(--text-2); }
+.verdict { font: 600 11px/1.4 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+footer { border-top: 1px solid var(--border); margin-top: 56px; padding: 28px 0 48px; font: 400 13.5px/1.6 Inter, system-ui, sans-serif; color: var(--text-2); }
+@media (max-width: 720px) {
+  body { font-size: 17px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid2 { grid-template-columns: 1fr; }
+  figure { padding: 14px 12px 12px; }
+  .hero { padding-top: 36px; }
+  .tile .v { font-size: 24px; }
+  h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wide">
+    <span>FlyRank ML Internship · Capstone · Refresh / Content Opportunity Scoring</span>
+    <nav>
+      <a href="#results">Results</a>
+      <a href="#recommendations">Playbook</a>
+      <a href="#reproducibility">Code</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">Theme</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <p class="kicker">Research paper · October 2026</p>
+  <h1>Which pages fall behind their own site next month?</h1>
+  <p class="byline"><strong>Hassan Khalid</strong> · A window-safe early-warning queue for content refresh · Built on the
+    <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank ML Internship dataset</a> ·
+    <a href="https://github.com/HassanKhalid8/ml-starter-fr" target="_blank" rel="noopener">Repo</a></p>
+
+  <div class="tiles" aria-label="Headline numbers">
+    <div class="tile"><div class="v">0.67</div><div class="l">Precision@100 on sites the model never saw (base rate 0.45)</div></div>
+    <div class="tile"><div class="v">0.72</div><div class="l">Precision@100 when trained only on the previous month</div></div>
+    <div class="tile"><div class="v">0.49</div><div class="l">Best transparent rule, same split, same metric</div></div>
+    <div class="tile"><div class="v">0.86 <small>AUC</small></div><div class="l">What a window-overlap leak would have reported (honest: 0.65)</div></div>
+  </div>
+
+  <div class="abstract" id="abstract">
+    <h2>Abstract</h2>
+    <p>Content teams can review only a limited number of pages per cycle, so the question is which visible pages are about to fall behind their own site over the next 30 days.
+    Using the FlyRank ML Internship starter release (30,000 pseudonymized pages from 32 sites), I rebuilt three non-overlapping 30-day windows from the 90-day totals and labelled a page positive when it kept less than 80% of what its own site kept in the final window.
+    A logistic regression on 28 window-safe features was compared with three transparent rules on the same client-grouped split, then re-checked by training only on the previous month's transition.
+    On held-out sites it reached Precision@100 of 0.67 (base rate 0.45, best rule 0.49) and ROC AUC 0.65, and 0.72 / 0.63 in the strict train-on-the-past test, while the 90-day totals used by the reference approach inflated AUC to 0.86 by overlapping the outcome window.
+    The output is a reason-coded review queue for deciding which pages a person looks at first: decision support, not evidence that refreshing a page changes its outcome.</p>
+  </div>
+</div>
+
+<main class="wrap">
+
+<section id="introduction">
+  <h2><span class="n">1</span>Introduction: the decision this supports</h2>
+  <p>A content lead at an SEO agency looks after thousands of pages across dozens of client sites, and has review time for perhaps a hundred of them this month. Every page that slips without anyone noticing is lost search exposure; every page reviewed for nothing is an editor's afternoon. The decision is simple to state: <b>which pages should a person look at first?</b></p>
+  <p>The obvious answers don't hold up. "Start with the biggest pages" sends reviewers to the steadiest part of the portfolio. "Start with the oldest pages" rests on an aging-decay assumption the data contradicts (Section 5). "Start with whatever fell last month" is barely better than a coin flip. And many drops are not page problems at all: when a whole site loses a quarter of its impressions in a month, refreshing one page on it fixes nothing.</p>
+  <p>So this paper asks a narrower question: <i>which visible pages are about to fall behind their own site?</i> The unit is one page. The output is a ranked queue, with one suggested action and the reason codes behind it. A wrong call costs review time (false alarm) or a missed slide (miss), so the metric is precision at the top of the list, always read next to the base rate.</p>
+</section>
+
+<section id="data">
+  <h2><span class="n">2</span>Data</h2>
+  <p><b>Release.</b> The FlyRank ML Internship <i>starter</i> slice (<code>content_refresh_anonymized.csv</code>), drawn from the pseudonymized warehouse release <code>v20260703</code>: 30,000 content items × 44 columns, from 32 pseudonymized clients, with search (Google Search Console) and analytics (GA4) metrics over the trailing 90 days before export. It is one table, one row per page. The larger warehouse tables (daily facts, query mix) were not used. Section 6 explains what that limits.</p>
+  <p><b>Windows.</b> Each metric ships as a 90-day total, a last-30-day total and a previous-30-day total. Subtracting gives three clean, non-overlapping windows for impressions, clicks and sessions. I checked that W1 is never negative and that W1 + W2 + W3 equals the 90-day total for every row.</p>
+  <div class="tw"><table>
+    <thead><tr><th class="l">Window</th><th>Days before export</th><th class="l">Built as</th><th>Total impressions</th></tr></thead>
+    <tbody>
+      <tr><td>W1</td><td>61–90</td><td class="l"><code>90d − last30 − prev30</code></td><td>59.6M</td></tr>
+      <tr><td>W2</td><td>31–60</td><td class="l"><code>prev30</code></td><td>53.5M</td></tr>
+      <tr><td>W3</td><td>1–30</td><td class="l"><code>last30</code></td><td>42.9M</td></tr>
+    </tbody></table></div>
+  <p><b>Population.</b> Pages with at least 100 impressions in W2: <b>18,010 pages from 30 clients</b>. The floor reads W2 only, so no outcome information decides which rows are kept. Below that floor, a 20% swing is a handful of impressions.</p>
+  <p><b>Excluded, and why.</b> <code>trend_direction</code> and <code>trend_pct</code> are computed from the label window. Every 90-day total and rate (<code>impressions_90d</code>, <code>ctr</code>, <code>avg_position</code>, <code>engagement_rate</code>, <code>days_with_impressions</code>, …) contains W3, and the tiers are built from them. <code>days_since_last_update</code> is measured on export day, and 68% of pages were updated inside W3. FlyRank's product flags are not shipped. The pseudonymized IDs are used only to group and split, never as features. Nothing client-identifying appears anywhere in this work.</p>
+</section>
+
+<section id="methodology">
+  <h2><span class="n">3</span>Methodology</h2>
+  <h3>Timeline and label</h3>
+  <p>For the backtest I stand on the first day of W3. Features may use W1, W2 and static metadata only; the label lives entirely in W3:</p>
+  <div class="callout"><b>Page-specific decline = 1</b> when <code>page W3/W2 &lt; 0.8 × site W3/W2</code>, i.e. the page kept less than 80% of what its own site kept. Base rate: <b>45.2%</b>. The plain rule (<code>W3 &lt; 0.8 × W2</code>, FlyRank's "down" threshold) is reported as a secondary label (base rate 61.6%).</div>
+  <p>Measuring against the site matters here. From W2 to W3, one site kept only a quarter of its impressions while another grew 74%. Under the plain rule, 3,046 pages count as "declining" even though they kept pace with their own falling site.</p>
+  <h3>Features (28)</h3>
+  <p>W1 and W2 impressions, clicks and sessions (log-scaled); momentum from W1 to W2; CTR in each window; the site's own momentum and the page's momentum relative to it; age on the decision day; keyword context (search volume, competition, CPC); word count; content type; intent; and has-data flags. The flags are needed because missingness follows content type (feed articles have no keyword data at all), so a blind zero-fill would encode content type silently.</p>
+  <h3>Baselines</h3>
+  <ul>
+    <li><b>Volume rule</b>: biggest pages first.</li>
+    <li><b>Momentum rule</b>: pages that already fell from W1 to W2 first.</li>
+    <li><b>Refresh rule</b>: the starter repo's own transparent refresh score, re-coded so every input is known on the decision day. Weights: 0.40 visibility + 0.30 age + 0.25 already-falling + 0.05 depth gap. Age and momentum replace position and days-since-update, which overlap the outcome.</li>
+  </ul>
+  <h3>Model</h3>
+  <p>Standardized logistic regression (C = 0.5), with shallow gradient boosting as a challenger. The linear model won on held-out clients, and its coefficients are the explanation a reviewer reads.</p>
+  <h3>Validation design</h3>
+  <ul>
+    <li><b>Client-grouped 5-fold cross-validation</b> on the time-forward frame. Every score comes from a model that never saw a page of that site.</li>
+    <li><b>Strict time-forward test.</b> Train on the <i>previous</i> transition (W1 features → W2 label) for the training clients, then score the held-out clients from W2 against what happened in W3. This mirrors deployment: only history is known, and the sites are new.</li>
+    <li><b>Random split</b>, reported only to measure how much a careless split overstates the result.</li>
+  </ul>
+  <h3>Leakage checks</h3>
+  <p>A planted-label test (the harness must score 1.0), then the suspect fields added back one at a time: <code>trend_pct</code>, the 90-day totals, and <code>avg_position</code>. The code also asserts that no feature reads W3 or any excluded field. Metrics: ROC AUC, average precision, and Precision@K for K = 20, 50, 100 and 500, always shown with the base rate.</p>
+</section>
+
+<section id="results">
+  <h2><span class="n">4</span>Results</h2>
+
+  <figure>
+    <p class="ftitle">The leak that looks like a breakthrough</p>
+    <p class="fsub">ROC AUC of the same logistic regression, same client-grouped folds, as suspect fields are added back</p>
+    <div class="legend" id="legLeak"></div>
+    <div class="chart" id="chLeak"></div>
+    <figcaption><b>Adding the 90-day totals lifts AUC from 0.65 to 0.86, and Precision@100 to 0.99, because those totals already contain the month being predicted.</b> The reference pipeline uses these totals with a label built from the last 30 days, so its headline numbers mix forecast with hindsight. Position adds almost nothing to AUC (0.650 → 0.654).</figcaption>
+  </figure>
+
+  <figure>
+    <p class="ftitle">Precision at every queue length</p>
+    <p class="fsub">Share of the top-K pages that went on to fall behind their own site · held-out clients · log-scaled K</p>
+    <div class="legend" id="legPk"></div>
+    <div class="chart" id="chPk"></div>
+    <figcaption><b>Both model evaluations stay above the 45% base rate at every queue length; the rules hover around it (0.20–0.54).</b> At K = 100 the model scores 0.67 against 0.49 for the best rule. The strict train-on-the-past test is sharper still at the very top (0.85 at K = 20, 0.72 at K = 100).</figcaption>
+  </figure>
+
+  <h3>The honest table</h3>
+  <p>Same population, label and folds for every row. The two rows marked * use a different validation design.</p>
+  <div class="tw"><table id="tblResults"></table></div>
+  <p>Gradient boosting did not beat the linear model (AUC 0.63 vs 0.65), and every held-out fold of the logistic model lands between AUC 0.63 and 0.68. The random split overstates AUC by 0.04 (0.69 vs 0.65). That gap is the model memorizing site character, which is exactly what grouping by client prevents. On the secondary absolute label the model reaches Precision@100 of 0.85 against a 0.62 base rate.</p>
+
+  <figure>
+    <p class="ftitle">What the model leans on</p>
+    <p class="fsub">Largest standardized coefficients · red raises the risk of falling behind, blue lowers it · “last month” = the 30 days before the decision day</p>
+    <div class="chart" id="chCoef"></div>
+    <figcaption><b>Impressions without clicks are the clearest warning sign.</b> Holding clicks fixed, more impressions last month means more risk. Holding impressions fixed, more clicks means less. New, click-poor impressions are the ones most likely to leave. Older pages carry less risk. Read these as associations inside this model, not levers to pull.</figcaption>
+  </figure>
+
+  <figure>
+    <p class="ftitle">Older pages were the steady ones</p>
+    <p class="fsub">Share of pages falling behind their own site in the next 30 days, by age on the decision day</p>
+    <div class="chart" id="chAge"></div>
+    <figcaption><b>Decline is most common for pages under 180 days old (52–57%) and least common past one year (30%).</b> Within the same site the gap shrinks, but the 365+ band still sits about 7 points below its own site's average. The starter's <code>page_one_decay_risk</code> rule assumes the opposite: page-one pages aged 180+ days actually fell less often than younger ones (51.8% vs 61.7%).</figcaption>
+  </figure>
+
+  <h3>Signal audit: three common beliefs, tested</h3>
+  <div class="grid2">
+    <div class="card"><div class="verdict">False here</div><h4>Keyword search volume predicts visibility</h4><p>Correlation with 90-day impressions: r = 0.0012.</p></div>
+    <div class="card"><div class="verdict">False here</div><h4>Longer pages grow, shorter pages decline</h4><p>Median words: growing 2,848 vs declining 2,909. The within-client gap is about 15 words.</p></div>
+    <div class="card"><div class="verdict">Confirmed</div><h4>CTR falls with position</h4><p>Weighted CTR is 0.49% in the top 3 and 0.04% deep, with a 500-impression floor. Top-3 tier medians are noise: the median top-3 page has 3 impressions.</p></div>
+    <div class="card"><div class="verdict">Opposite</div><h4>Aging pages decay</h4><p>Older pages fell behind their site less often, and the staleness rule fires on only 17 pages.</p></div>
+  </div>
+  <p style="margin-top:16px">The FlyRank research report's own findings were examined the same way in the validation notebook. Its "growing content is 37.6% longer" comparison does not replicate on this slice. Its 71% holdout accuracy for growth-vs-decline comes from a random 80/20 split with no base rate reported, and roughly 62% of its pages were growing, so about 9 points of that is skill. Re-running that design here gives 79% accuracy against a 78.8% majority class.</p>
+</section>
+
+<section id="limitations">
+  <h2><span class="n">5</span>Limitations and honest framing</h2>
+  <ul>
+    <li><b>Observed, one step ahead.</b> One snapshot with three 30-day windows. The model is validated on a single forward step (W2 → W3), not across seasons, so results may not hold in a different month.</li>
+    <li><b>Decision support, not causal.</b> Nothing here shows that refreshing a page changes its outcome. That needs an experiment, for example randomizing which flagged pages get reviewed.</li>
+    <li><b>Starter scale.</b> 30,000 pages from 32 clients, not the full ~519,606-page warehouse. A few large clients (the biggest three hold 43% of pages) dominate pooled numbers; client-grouped validation only partly offsets this.</li>
+    <li><b>Modest, directional skill.</b> ROC AUC is 0.63–0.65. Probabilities are close to calibrated up to about 0.6, then flatten: the top decile is predicted at 0.71 but observed at 0.61. A "high-risk" page falls behind its site roughly 6 times in 10.</li>
+    <li><b>Where it does not work.</b> Skill rises with page size, from AUC 0.59 for the smallest quartile to 0.70 for the largest. The model has no skill on comparison and feed articles (AUC below 0.5, about 1% of pages each), so their queue rows are always low-confidence.</li>
+    <li><b>Missing context.</b> There is no query, URL or sibling-page data, so cannibalisation and consolidation look like decline. Position and engagement exist only as 90-day values, so they serve as display context in the queue, never as backtest features.</li>
+    <li><b>A chosen label.</b> "Falling behind its own site" is my definition. The absolute −20% label is reported alongside it so the choice stays visible.</li>
+  </ul>
+</section>
+
+<section id="recommendations">
+  <h2><span class="n">6</span>Ranked recommendations: the action playbook</h2>
+  <p>For the live queue, the model is fit on W1 + W2 → W3 and then applied one step later. W2 and W3 become the inputs, and the score is the risk of falling behind the site in the <i>coming</i> 30 days. <b>Ordering policy:</b> every page at or above 0.60 risk comes before every page below it, and within each group the bigger page goes first. In the backtest this kept Precision@100 at 0.70 and its top 500 caught about 2.6× more of the impressions actually lost than sorting by risk alone.</p>
+  <ol>
+    <li><b>Refresh review, at or above the gate, biggest first.</b> These pages are falling, often faster than their site. Check the main queries in Search Console before editing.</li>
+    <li><b>Snippet review</b> when CTR is under half its position tier's. Start with title, meta and intent match, and only rewrite if the snippet isn't the problem.</li>
+    <li><b>On-page engagement review</b> when engagement is under 30% and the page isn't falling. This goes to UX/content, not SEO.</li>
+    <li><b>Watch at-risk pages that just rose.</b> A recent gain that may unwind is not a refresh job.</li>
+    <li><b>Leave post-spike pages alone</b> for one cycle: a fall back after a jump is usually normalisation.</li>
+    <li><b>Protect large growing pages.</b> No structural edits.</li>
+    <li><b>Re-score monthly.</b> Retire the queue if its top-100 hit rate drops below 0.55, or if the base rate drifts by more than 10 points.</li>
+  </ol>
+  <div class="tw"><table id="tblMix"></table></div>
+  <h3>Top of the current queue</h3>
+  <p>Pseudonymized page IDs (truncated); "risk" is the model's probability of falling behind the site in the next 30 days.</p>
+  <div class="tw"><table id="tblTop"></table></div>
+  <p><b>Before acting, a person checks</b> the main queries, whether a sibling page on the same site gained what this one lost, and any known site event. <b>Never automated from this queue:</b> rewriting, deleting, merging or redirecting pages, bulk title changes, de-indexing, or crediting a refresh as "the cause" of a later recovery.</p>
+</section>
+
+<section id="reproducibility">
+  <h2><span class="n">7</span>Reproducibility</h2>
+  <p>Every number on this page is generated by <a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/capstone.ipynb">work/notebooks/capstone.ipynb</a> from one shared module, <a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/scripts/capstone_lib.py">work/scripts/capstone_lib.py</a>. The charts read <code>docs/assets/paper_data.js</code>, which that notebook writes. The metric receipts are committed in <a href="https://github.com/HassanKhalid8/ml-starter-fr/tree/main/work/outputs">work/outputs/</a>.</p>
+<pre><code>git clone https://github.com/HassanKhalid8/ml-starter-fr.git
+cd ml-starter-fr
+pip install -r requirements.txt nbclient ipykernel
+jupyter nbconvert --to notebook --execute --inplace work/notebooks/capstone.ipynb</code></pre>
+  <p>Seed 42 throughout. Built with Python 3.11, pandas 3.0, scikit-learn 1.9. Each notebook also opens in Colab, where the setup cell clones the repo itself. The weekly workings:</p>
+  <div class="tw"><table>
+    <thead><tr><th class="l">Notebook</th><th class="l">What it holds</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w01_research_question.ipynb">w01_research_question</a></td><td class="l">lane, decision, first numbers</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w02_ml_task_framing.ipynb">w02_ml_task_framing</a></td><td class="l">task type, label, metric, unit of analysis</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w03_data_contract.ipynb">w03_data_contract</a></td><td class="l">grain, windows, field buckets, data limits</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w03_feature_leakage_check.ipynb">w03_feature_leakage_check</a></td><td class="l">feature vector, leakage hunt, exclusions</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w04_signal_audit.ipynb">w04_signal_audit</a></td><td class="l">distributions, three signal tests, flag-linked test</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w04_baseline_score.ipynb">w04_baseline_score</a></td><td class="l">rule baseline, ranked queue, top-20 review</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w05_model.ipynb">w05_model</a></td><td class="l">model vs baselines, errors, calibration</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w06_validation_audit.ipynb">w06_validation_audit</a></td><td class="l">research-claim audit, split comparison, leakage audit</td></tr>
+      <tr><td><a href="https://github.com/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w07_action_playbook.ipynb">w07_action_playbook</a></td><td class="l">live queue, human review, monitoring triggers</td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="acknowledgments">
+  <h2><span class="n">8</span>Acknowledgments and data credit</h2>
+  <p>Built on the <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank ML Internship dataset</a>, a pseudonymized release of real content-performance data prepared by FlyRank for its Applied Search Intelligence internship. Thanks to the FlyRank ML track for the starter repository, data dictionary and research guidance this work builds on. The data is used under the internship's data-use terms. Only aggregates and truncated pseudonymized IDs appear here, and no client, domain, URL or query is identifiable.</p>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Hassan Khalid · FlyRank ML Internship capstone · <a href="https://github.com/HassanKhalid8/ml-starter-fr">github.com/HassanKhalid8/ml-starter-fr</a> · Data: <a href="https://flyrank.ai">flyrank.ai</a></div>
+</footer>
+
+<script src="assets/paper_data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.PAPER_DATA;
+  var NS = "http://www.w3.org/2000/svg";
+  var root = document.documentElement;
+
+  // Theme toggle (remembered per viewer when storage is available).
+  try { var saved = localStorage.getItem("paper-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark"
+      : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("paper-theme", next); } catch (e) {}
+    drawAll();
+  });
+
+  if (!D) return;
+  function cssVar(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, attrs) {
+    var t = el("text", Object.assign({ x: x, y: y, fill: "var(--text-2)", "font-size": 12 }, attrs || {}), parent);
+    t.textContent = s; return t;
+  }
+  function fmt(v, d) { return (+v).toFixed(d === undefined ? 2 : d); }
+  function tipFor(box) {
+    var t = document.createElement("div"); t.className = "tip"; box.appendChild(t);
+    return {
+      show: function (html, x, y) {
+        t.innerHTML = html; t.style.opacity = 1;
+        var bw = box.clientWidth, tw = t.offsetWidth;
+        var left = x + 14 + tw > bw ? Math.max(x - tw - 14, 0) : x + 14;
+        t.style.left = Math.min(left, Math.max(bw - tw, 0)) + "px"; t.style.top = Math.max(y - 10, 0) + "px";
+      },
+      hide: function () { t.style.opacity = 0; }
+    };
+  }
+  // Charts are drawn at their real container width, so 12px text stays 12px on a phone.
+  function setup(box, label) {
+    box.innerHTML = "";
+    var W = Math.max(280, Math.min(680, box.clientWidth || 680));
+    return { W: W, narrow: W < 520, label: label };
+  }
+  function svgRoot(box, W, H, label) {
+    var s = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": label });
+    box.appendChild(s); return s;
+  }
+  function pointer(svg, evt, W) {
+    var r = svg.getBoundingClientRect(), k = W / r.width;
+    return { x: (evt.clientX - r.left) * k, y: (evt.clientY - r.top) * k, px: evt.clientX - r.left, py: evt.clientY - r.top };
+  }
+  function hover(target, svg, W, tip, html) {
+    function on(e) { var p = pointer(svg, e, W); tip.show(html(), p.px, p.py); }
+    target.addEventListener("mousemove", on);
+    target.addEventListener("click", on);
+    target.addEventListener("mouseleave", tip.hide);
+  }
+  function legend(id, items) {
+    document.getElementById(id).innerHTML = items.map(function (it) {
+      return '<span><i class="' + (it.cls || "") + '" style="background:' + it.color + '"></i>' + it.name + "</span>";
+    }).join("");
+  }
+
+  // ---------------------------------------------------------------- Figure: leakage ladder
+  function drawLeak() {
+    var box = document.getElementById("chLeak"), rows = D.leakage, S = setup(box);
+    var short = { "Window-safe features (final)": "Window-safe (final)", "+ avg_position (90-day)": "+ avg_position",
+      "+ trend_pct (label window)": "+ trend_pct", "+ planted label (harness check)": "+ planted label" };
+    var W = S.W, rowH = S.narrow ? 34 : 38, top = 24, left = S.narrow ? 112 : 210, right = S.narrow ? 40 : 56;
+    var H = top + rows.length * rowH + 30;
+    var svg = svgRoot(box, W, H, "Bar chart of ROC AUC as leaky fields are added");
+    var x0 = 0.4, x1 = 1.0, sx = function (v) { return left + (v - x0) / (x1 - x0) * (W - left - right); };
+    var role = function (n) { return /final/.test(n) ? "safe" : /position/.test(n) ? "sens" : "leak"; };
+    var col = { safe: "var(--series-1)", sens: "var(--neutral)", leak: "var(--series-2)" };
+    legend("legLeak", [{ name: "Window-safe (final)", color: cssVar("--series-1"), cls: "sq" },
+      { name: "Overlaps outcome (sensitivity)", color: cssVar("--neutral"), cls: "sq" },
+      { name: "Leaks the outcome", color: cssVar("--series-2"), cls: "sq" }]);
+    (S.narrow ? [0.4, 0.6, 0.8, 1.0] : [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]).forEach(function (v) {
+      el("line", { x1: sx(v), x2: sx(v), y1: top - 14, y2: H - 26, stroke: "var(--grid)" }, svg);
+      txt(svg, sx(v), H - 10, fmt(v, 1), { "text-anchor": "middle", fill: "var(--text-3)", "font-size": 11 });
+    });
+    el("line", { x1: sx(0.5), x2: sx(0.5), y1: top - 14, y2: H - 26, stroke: "var(--text-3)", "stroke-dasharray": "3 3" }, svg);
+    txt(svg, sx(0.5) + 4, top - 8, "coin flip", { fill: "var(--text-3)", "font-size": 10.5 });
+    var tip = tipFor(box);
+    rows.forEach(function (r, i) {
+      var y = top + i * rowH, bh = 20, yb = y + (rowH - bh) / 2;
+      var name = S.narrow ? (short[r.name] || r.name) : r.name.replace(" (harness check)", "");
+      txt(svg, left - 8, yb + 14, name, { "text-anchor": "end", fill: "var(--text)", "font-size": S.narrow ? 11.5 : 12.5 });
+      var w = Math.max(sx(r.roc_auc) - sx(x0), 6);
+      el("path", { d: "M" + sx(x0) + "," + yb + "h" + (w - 4) + "a4,4 0 0 1 4,4v" + (bh - 8) + "a4,4 0 0 1 -4,4h-" + (w - 4) + "z", fill: col[role(r.name)] }, svg);
+      txt(svg, sx(r.roc_auc) + 5, yb + 14, fmt(r.roc_auc), { fill: "var(--text)", "font-size": 12, "font-weight": 600 });
+      var hit = el("rect", { x: 0, y: y, width: W, height: rowH, fill: "transparent" }, svg);
+      hover(hit, svg, W, tip, function () {
+        return "<b>" + r.name + "</b><div class='row'><span>ROC AUC</span><b>" + fmt(r.roc_auc, 3) + "</b></div><div class='row'><span>Precision@100</span><b>" + fmt(r.p_at_100) + "</b></div>";
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------- Figure: precision@K
+  function drawPk() {
+    var box = document.getElementById("chPk"), P = D.pk_curve, S = setup(box);
+    var W = S.W, H = S.narrow ? 270 : 330, m = { t: 12, r: S.narrow ? 12 : 150, b: 36, l: 40 };
+    var svg = svgRoot(box, W, H, "Line chart of precision at K for the model and rules");
+    var colors = ["--series-1", "--series-2", "--series-3", "--series-4"];
+    var names = ["Model (client-grouped CV)", "Strict time-forward test", "Momentum rule", "Refresh rule (window-safe)"];
+    legend("legPk", names.map(function (n, i) { return { name: n, color: cssVar(colors[i]) }; })
+      .concat([{ name: "Base rate 0.45", color: cssVar("--neutral"), cls: "dash" }]));
+    var lx0 = Math.log10(P.k[0]), lx1 = Math.log10(P.k[P.k.length - 1]);
+    var sx = function (k) { return m.l + (Math.log10(k) - lx0) / (lx1 - lx0) * (W - m.l - m.r); };
+    var y0 = 0.2, y1 = 0.95, sy = function (v) { return H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b); };
+    [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].forEach(function (v) {
+      el("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), stroke: "var(--grid)" }, svg);
+      txt(svg, m.l - 8, sy(v) + 4, fmt(v, 1), { "text-anchor": "end", fill: "var(--text-3)", "font-size": 11 });
+    });
+    (S.narrow ? [10, 50, 100, 500, 2000] : [10, 20, 50, 100, 200, 500, 1000, 2000]).forEach(function (k) {
+      txt(svg, sx(k), H - m.b + 18, String(k), { "text-anchor": "middle", fill: "var(--text-3)", "font-size": 11 });
+    });
+    txt(svg, (m.l + W - m.r) / 2, H - 2, S.narrow ? "top-K pages reviewed" : "pages reviewed from the top of the queue (K)", { "text-anchor": "middle", fill: "var(--text-3)", "font-size": 11 });
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(P.base_rate), y2: sy(P.base_rate), stroke: "var(--neutral)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    P.series.forEach(function (s, i) {
+      var d = s.values.map(function (v, j) { return (j ? "L" : "M") + sx(P.k[j]).toFixed(1) + "," + sy(v).toFixed(1); }).join("");
+      el("path", { d: d, fill: "none", stroke: "var(" + colors[i] + ")", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    });
+    if (!S.narrow) {
+      var ends = P.series.map(function (s, i) { return { y: sy(s.values[s.values.length - 1]), i: i }; });
+      ends.sort(function (a, b) { return a.y - b.y; });
+      for (var j = 1; j < ends.length; j++) if (ends[j].y - ends[j - 1].y < 15) ends[j].y = ends[j - 1].y + 15;
+      ends.forEach(function (e) { txt(svg, W - m.r + 8, e.y + 4, names[e.i].replace(" (client-grouped CV)", "").replace(" (window-safe)", ""), { fill: "var(--text)", "font-size": 11.5 }); });
+      txt(svg, W - m.r + 8, sy(P.base_rate) + 4, "base rate", { fill: "var(--text-3)", "font-size": 11 });
+    }
+    var cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--text-3)", "stroke-width": 1, opacity: 0 }, svg);
+    var dots = P.series.map(function (s, i) { return el("circle", { r: 4.5, fill: "var(" + colors[i] + ")", stroke: "var(--surface)", "stroke-width": 2, opacity: 0 }, svg); });
+    var tip = tipFor(box);
+    var hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+    function on(e) {
+      var p = pointer(svg, e, W), best = 0, bd = 1e9;
+      P.k.forEach(function (k, j) { var dd = Math.abs(sx(k) - p.x); if (dd < bd) { bd = dd; best = j; } });
+      var X = sx(P.k[best]);
+      cross.setAttribute("x1", X); cross.setAttribute("x2", X); cross.setAttribute("opacity", 0.6);
+      var html = "<b>Top " + P.k[best] + " pages</b>";
+      P.series.forEach(function (s, i) {
+        dots[i].setAttribute("cx", X); dots[i].setAttribute("cy", sy(s.values[best])); dots[i].setAttribute("opacity", 1);
+        html += "<div class='row'><span><i style='background:" + cssVar(colors[i]) + "'></i>" + names[i] + "</span><b>" + fmt(s.values[best]) + "</b></div>";
+      });
+      html += "<div class='row'><span>Base rate</span><b>" + fmt(P.base_rate) + "</b></div>";
+      tip.show(html, p.px, p.py);
+    }
+    hit.addEventListener("mousemove", on); hit.addEventListener("click", on);
+    hit.addEventListener("mouseleave", function () { tip.hide(); cross.setAttribute("opacity", 0); dots.forEach(function (d) { d.setAttribute("opacity", 0); }); });
+  }
+
+  // ---------------------------------------------------------------- Figure: coefficients
+  function drawCoef() {
+    var box = document.getElementById("chCoef"), S = setup(box);
+    var rows = D.coefficients.slice().sort(function (a, b) { return b.coef - a.coef; });
+    var label = {
+      log_imp_cur: "Impressions, last month", log_imp_prev: "Impressions, month before",
+      log_cli_cur: "Clicks, last month", log_cli_prev: "Clicks, month before",
+      age_days: "Page age", has_word_count: "Word count recorded", intent_unknown: "Intent unknown",
+      ctr_cur: "CTR, last month", type_feedly: "Feed article", intent_transactional: "Transactional intent",
+      mom_imp: "Impression momentum", site_mom: "Site momentum", mom_vs_site: "Momentum vs site"
+    };
+    var W = S.W, rowH = 30, top = 6, left = S.narrow ? Math.round(W * 0.44) : 190, right = S.narrow ? 34 : 50;
+    var H = top + rows.length * rowH + 28, fs = S.narrow ? 11 : 12.5;
+    var svg = svgRoot(box, W, H, "Diverging bar chart of model coefficients");
+    var mx = 0.8, mid = left + (W - left - right) / 2, sx = function (v) { return mid + v / mx * (W - left - right) / 2; };
+    (S.narrow ? [-0.8, 0, 0.8] : [-0.8, -0.4, 0, 0.4, 0.8]).forEach(function (v) {
+      el("line", { x1: sx(v), x2: sx(v), y1: top, y2: H - 24, stroke: v === 0 ? "var(--text-3)" : "var(--grid)" }, svg);
+      txt(svg, sx(v), H - 8, (v > 0 ? "+" : "") + fmt(v, 1), { "text-anchor": "middle", fill: "var(--text-3)", "font-size": 11 });
+    });
+    var tip = tipFor(box);
+    rows.forEach(function (r, i) {
+      var y = top + i * rowH, bh = 16, yb = y + (rowH - bh) / 2, pos = r.coef > 0;
+      txt(svg, left - 8, yb + 12, label[r.feature] || r.feature, { "text-anchor": "end", fill: "var(--text)", "font-size": fs });
+      var x = pos ? sx(0) : sx(r.coef), w = Math.max(Math.abs(sx(r.coef) - sx(0)), 2);
+      el("rect", { x: x, y: yb, width: w, height: bh, rx: 3, fill: pos ? "var(--div-pos)" : "var(--div-neg)" }, svg);
+      if (!S.narrow || pos) txt(svg, pos ? x + w + 5 : x - 5, yb + 12, (pos ? "+" : "") + fmt(r.coef), { "text-anchor": pos ? "start" : "end", fill: "var(--text-2)", "font-size": 11 });
+      var hit = el("rect", { x: 0, y: y, width: W, height: rowH, fill: "transparent" }, svg);
+      hover(hit, svg, W, tip, function () {
+        return "<b>" + (label[r.feature] || r.feature) + "</b><div class='row'><span>coefficient</span><b>" + fmt(r.coef, 3) + "</b></div><div>" + (pos ? "raises" : "lowers") + " the risk of falling behind</div>";
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------- Figure: age bands
+  function drawAge() {
+    var box = document.getElementById("chAge"), rows = D.age, base = D.headline.base_rate, S = setup(box);
+    var W = S.W, H = 270, m = { t: 14, r: S.narrow ? 54 : 70, b: 40, l: 40 };
+    var svg = svgRoot(box, W, H, "Bar chart of decline share by page age");
+    var y1 = 0.7, sy = function (v) { return H - m.b - v / y1 * (H - m.t - m.b); };
+    [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].forEach(function (v) {
+      el("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), stroke: "var(--grid)" }, svg);
+      txt(svg, m.l - 8, sy(v) + 4, Math.round(v * 100) + "%", { "text-anchor": "end", fill: "var(--text-3)", "font-size": 11 });
+    });
+    var bw = (W - m.l - m.r) / rows.length, tip = tipFor(box);
+    rows.forEach(function (r, i) {
+      var x = m.l + i * bw + bw * 0.2, w = bw * 0.6, y = sy(r.rate), h = sy(0) - y;
+      el("path", { d: "M" + x + "," + sy(0) + "v-" + (h - 4) + "a4,4 0 0 1 4,-4h" + (w - 8) + "a4,4 0 0 1 4,4v" + (h - 4) + "z", fill: "var(--series-1)" }, svg);
+      txt(svg, x + w / 2, y - 6, Math.round(r.rate * 100) + "%", { "text-anchor": "middle", fill: "var(--text)", "font-size": 12, "font-weight": 600 });
+      txt(svg, x + w / 2, H - m.b + 18, r.band, { "text-anchor": "middle", fill: "var(--text-3)", "font-size": 11 });
+      var hit = el("rect", { x: m.l + i * bw, y: m.t, width: bw, height: H - m.t - m.b, fill: "transparent" }, svg);
+      hover(hit, svg, W, tip, function () {
+        return "<b>Age " + r.band + " days</b><div class='row'><span>fell behind site</span><b>" + fmt(r.rate * 100, 1) + "%</b></div><div class='row'><span>pages</span><b>" + r.n.toLocaleString() + "</b></div>";
+      });
+    });
+    txt(svg, (m.l + W - m.r) / 2, H - 4, "age on the decision day (days)", { "text-anchor": "middle", fill: "var(--text-3)", "font-size": 11 });
+    el("line", { x1: m.l, x2: W - m.r, y1: sy(base), y2: sy(base), stroke: "var(--neutral)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    txt(svg, W - m.r + 6, sy(base) + 4, "all " + Math.round(base * 100) + "%", { fill: "var(--text-3)", "font-size": 11 });
+  }
+
+  // ---------------------------------------------------------------- Tables
+  function drawTables() {
+    var R = D.results, order = [
+      ["Volume rule (biggest pages first)", "Volume rule"],
+      ["Momentum rule (already falling first)", "Momentum rule"],
+      ["Refresh rule (starter score, window-safe)", "Refresh rule (starter, window-safe)"],
+      ["Gradient boosting (challenger)", "Gradient boosting (challenger)"],
+      ["Logistic regression (capstone)", "Logistic regression (capstone)"],
+      ["Strict time-forward test (logistic)", "Strict time-forward test *"],
+      ["Random split (memorization check)", "Random split (memorization check) *"]
+    ];
+    var h = "<thead><tr><th class='l'>Method</th><th>ROC AUC</th><th>Avg precision</th><th>P@20</th><th>P@50</th><th>P@100</th><th>P@500</th></tr></thead><tbody>";
+    order.forEach(function (o) {
+      var r = R[o[0]];
+      h += "<tr" + (/capstone/.test(o[0]) ? " class='hl'" : "") + "><td>" + o[1] + "</td><td>" + fmt(r.roc_auc) + "</td><td>" + fmt(r.avg_precision) + "</td><td>" + fmt(r.p_at_20) + "</td><td>" + fmt(r.p_at_50) + "</td><td>" + fmt(r.p_at_100) + "</td><td>" + fmt(r.p_at_500) + "</td></tr>";
+    });
+    h += "<tr><td>Base rate (random queue)</td><td>0.50</td><td>" + fmt(D.headline.base_rate) + "</td><td colspan='4' style='text-align:center'>" + fmt(D.headline.base_rate) + " at every K</td></tr></tbody>";
+    document.getElementById("tblResults").innerHTML = h;
+
+    var Q = D.queue, mix = "<thead><tr><th class='l'>Action</th><th>Pages</th><th>Share</th></tr></thead><tbody>";
+    Object.keys(Q.actions).forEach(function (a) {
+      mix += "<tr><td>" + a.replace(" - ", " · ") + "</td><td>" + Q.actions[a].toLocaleString() + "</td><td>" + fmt(Q.actions[a] / Q.pages * 100, 1) + "%</td></tr>";
+    });
+    mix += "<tr><td><b>All pages scored</b> (≥ 100 impressions last month)</td><td><b>" + Q.pages.toLocaleString() + "</b></td><td>" + Q.at_gate.toLocaleString() + " at or above the gate</td></tr></tbody>";
+    document.getElementById("tblMix").innerHTML = mix;
+
+    var t = "<thead><tr><th>#</th><th class='l'>Page</th><th class='l'>Action</th><th class='l'>Confidence</th><th>Risk</th><th>Impressions (30d)</th><th class='l'>Observed pattern</th><th class='l'>Reason codes</th></tr></thead><tbody>";
+    Q.top.forEach(function (r, i) {
+      t += "<tr><td>" + (i + 1) + "</td><td class='l'><code>" + r.page + "</code></td><td class='l'>" + r.action.replace(" - ", " · ") + "</td><td class='l'><span class='pill " + r.confidence + "'>" + r.confidence + "</span></td><td>" + fmt(r.p_decline) + "</td><td>" + r.imp_w3.toLocaleString() + "</td><td class='l'>" + r.state.replace(/_/g, " ") + "</td><td class='codes'>" + r.reason_codes.split("|").join(" · ") + "</td></tr>";
+    });
+    document.getElementById("tblTop").innerHTML = t + "</tbody>";
+  }
+
+  function drawAll() { drawLeak(); drawPk(); drawCoef(); drawAge(); }
+  drawTables(); drawAll();
+  var lastW = window.innerWidth, timer;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth; clearTimeout(timer); timer = setTimeout(drawAll, 120);
+  });
+  try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawAll); } catch (e) {}
+})();
+</script>
+</body>
+</html>

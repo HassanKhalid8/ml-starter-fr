@@ -1,0 +1,9 @@
+{
+  "base_rate_backtest": 0.4522,
+  "share_at_gate_backtest": 0.1684,
+  "share_at_gate_live": 0.0998,
+  "mean_risk_live": 0.4002,
+  "precision_at_100_alarm": 0.55,
+  "risk_gate": 0.6,
+  "volume_floor": 100
+}

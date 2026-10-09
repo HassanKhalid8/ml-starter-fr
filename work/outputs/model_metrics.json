@@ -1,0 +1,82 @@
+{
+  "split": "GroupKFold(5) by client",
+  "population": 18010,
+  "results": {
+    "Volume rule (biggest pages first)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.4468,
+      "avg_precision": 0.4075,
+      "p_at_20": 0.35,
+      "p_at_50": 0.34,
+      "p_at_100": 0.3,
+      "p_at_500": 0.282,
+      "lift_at_100": 0.66,
+      "loss_captured_at_500": 0.2756
+    },
+    "Momentum rule (already falling first)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.5524,
+      "avg_precision": 0.4983,
+      "p_at_20": 0.3,
+      "p_at_50": 0.5,
+      "p_at_100": 0.43,
+      "p_at_500": 0.486,
+      "lift_at_100": 0.95,
+      "loss_captured_at_500": 0.009
+    },
+    "Refresh rule (starter score, window-safe)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.4306,
+      "avg_precision": 0.4083,
+      "p_at_20": 0.4,
+      "p_at_50": 0.46,
+      "p_at_100": 0.49,
+      "p_at_500": 0.364,
+      "lift_at_100": 1.08,
+      "loss_captured_at_500": 0.114
+    },
+    "Logistic regression (capstone model)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.6495,
+      "avg_precision": 0.5707,
+      "p_at_20": 0.55,
+      "p_at_50": 0.66,
+      "p_at_100": 0.67,
+      "p_at_500": 0.642,
+      "lift_at_100": 1.48,
+      "loss_captured_at_500": 0.0396
+    },
+    "Gradient boosting (challenger)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.6313,
+      "avg_precision": 0.552,
+      "p_at_20": 0.5,
+      "p_at_50": 0.6,
+      "p_at_100": 0.59,
+      "p_at_500": 0.598,
+      "lift_at_100": 1.3,
+      "loss_captured_at_500": 0.0298
+    }
+  },
+  "fold_roc_auc": {
+    "logistic": [
+      0.6335,
+      0.6558,
+      0.6507,
+      0.6833,
+      0.632
+    ],
+    "boosting": [
+      0.6438,
+      0.6888,
+      0.6415,
+      0.663,
+      0.6333
+    ]
+  }
+}

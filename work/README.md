@@ -32,6 +32,10 @@ work/
 
 ## Capstone
 
+**Done:** `capstone_report.md` (filled), `notebooks/capstone.ipynb`, shared code in
+`scripts/capstone_lib.py`, metric receipts in `outputs/*.json`, and the deployed paper at
+https://hassankhalid8.github.io/ml-starter-fr/ (source: `../docs/index.html`).
+
 Copy `capstone_report_template.md` to `capstone_report.md` and fill it in as you go — it
 mirrors the eight axes your work is graded on, so writing it early keeps you honest.
 
@@ -43,17 +47,17 @@ in Colab, straight from your repo):
 
 | Notebook | Assignment | Open | Status |
 |---|---|---|---|
-| `notebooks/w01_research_question.ipynb` | ML-02 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w01_research_question.ipynb?flush_cache=true) | ☐ |
-| `notebooks/w02_ml_task_framing.ipynb` | ML-03 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w02_ml_task_framing.ipynb?flush_cache=true) | ☐ |
-| `notebooks/w03_data_contract.ipynb` | ML-04 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w03_data_contract.ipynb?flush_cache=true) | ☐ |
-| `notebooks/w03_feature_leakage_check.ipynb` | ML-05 — optional stretch (card retired 2026-07-13; its core lives in ML-04 now) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w03_feature_leakage_check.ipynb?flush_cache=true) | optional |
-| `notebooks/w04_signal_audit.ipynb` | ML-06 — optional stretch (card retired 2026-07-13; its core lives in ML-07 now) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w04_signal_audit.ipynb?flush_cache=true) | optional |
-| `notebooks/w04_baseline_score.ipynb` | ML-07 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w04_baseline_score.ipynb?flush_cache=true) | ☐ |
-| `notebooks/w05_model.ipynb` | ML-08 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w05_model.ipynb?flush_cache=true) | ☐ |
-| `notebooks/w06_validation_audit.ipynb` | ML-09 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w06_validation_audit.ipynb?flush_cache=true) | ☐ |
-| `notebooks/w07_action_playbook.ipynb` | ML-10 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w07_action_playbook.ipynb?flush_cache=true) | ☐ |
-| `notebooks/capstone.ipynb` | ML-11 (the paper mirrors it) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/capstone.ipynb?flush_cache=true) | ☐ |
-| closing section of `notebooks/capstone.ipynb` | ML-12 — 5-min demo outline + social-post cut + employer-facing summary | (same notebook, last markdown cells) | ☐ |
+| `notebooks/w01_research_question.ipynb` | ML-02 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w01_research_question.ipynb?flush_cache=true) | ✅ |
+| `notebooks/w02_ml_task_framing.ipynb` | ML-03 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w02_ml_task_framing.ipynb?flush_cache=true) | ✅ |
+| `notebooks/w03_data_contract.ipynb` | ML-04 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w03_data_contract.ipynb?flush_cache=true) | ✅ |
+| `notebooks/w03_feature_leakage_check.ipynb` | ML-05 — optional stretch (card retired 2026-07-13; its core lives in ML-04 now) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w03_feature_leakage_check.ipynb?flush_cache=true) | ✅ done (optional) |
+| `notebooks/w04_signal_audit.ipynb` | ML-06 — optional stretch (card retired 2026-07-13; its core lives in ML-07 now) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w04_signal_audit.ipynb?flush_cache=true) | ✅ done (optional) |
+| `notebooks/w04_baseline_score.ipynb` | ML-07 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w04_baseline_score.ipynb?flush_cache=true) | ✅ |
+| `notebooks/w05_model.ipynb` | ML-08 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w05_model.ipynb?flush_cache=true) | ✅ |
+| `notebooks/w06_validation_audit.ipynb` | ML-09 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w06_validation_audit.ipynb?flush_cache=true) | ✅ |
+| `notebooks/w07_action_playbook.ipynb` | ML-10 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/w07_action_playbook.ipynb?flush_cache=true) | ✅ |
+| `notebooks/capstone.ipynb` | ML-11 (the paper mirrors it) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/HassanKhalid8/ml-starter-fr/blob/main/work/notebooks/capstone.ipynb?flush_cache=true) | ✅ |
+| closing section of `notebooks/capstone.ipynb` | ML-12 — 5-min demo outline + social-post cut + employer-facing summary | (same notebook, last markdown cells) | ✅ |
 
 When your paper is deployed, put its exact URL in `../submission/paper_url.txt` (one line).
 ML-12 lives in your capstone notebook's closing markdown cells — it's the smallest card and

@@ -1,0 +1,53 @@
+{
+  "population": 18010,
+  "designs": {
+    "random 5-fold (optimistic)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.6903,
+      "avg_precision": 0.62,
+      "p_at_20": 0.65,
+      "p_at_50": 0.76,
+      "p_at_100": 0.75,
+      "p_at_500": 0.734,
+      "lift_at_100": 1.66,
+      "loss_captured_at_500": 0.0482
+    },
+    "client-grouped 5-fold (main)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.6495,
+      "avg_precision": 0.5707,
+      "p_at_20": 0.55,
+      "p_at_50": 0.66,
+      "p_at_100": 0.67,
+      "p_at_500": 0.642,
+      "lift_at_100": 1.48,
+      "loss_captured_at_500": 0.0396
+    },
+    "strict time-forward + client holdout": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.6264,
+      "avg_precision": 0.5717,
+      "p_at_20": 0.85,
+      "p_at_50": 0.78,
+      "p_at_100": 0.72,
+      "p_at_500": 0.704,
+      "lift_at_100": 1.59,
+      "loss_captured_at_500": 0.1337
+    },
+    "best rule (momentum), no training": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.5524,
+      "avg_precision": 0.4983,
+      "p_at_20": 0.3,
+      "p_at_50": 0.5,
+      "p_at_100": 0.43,
+      "p_at_500": 0.486,
+      "lift_at_100": 0.95,
+      "loss_captured_at_500": 0.009
+    }
+  }
+}

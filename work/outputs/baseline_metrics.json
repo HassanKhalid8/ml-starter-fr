@@ -1,0 +1,42 @@
+{
+  "population": 18010,
+  "label": "page-specific decline in W3",
+  "rules": {
+    "Volume rule (biggest pages first)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.4468,
+      "avg_precision": 0.4075,
+      "p_at_20": 0.35,
+      "p_at_50": 0.34,
+      "p_at_100": 0.3,
+      "p_at_500": 0.282,
+      "lift_at_100": 0.66,
+      "loss_captured_at_500": 0.2756
+    },
+    "Momentum rule (already falling first)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.5524,
+      "avg_precision": 0.4983,
+      "p_at_20": 0.3,
+      "p_at_50": 0.5,
+      "p_at_100": 0.43,
+      "p_at_500": 0.486,
+      "lift_at_100": 0.95,
+      "loss_captured_at_500": 0.009
+    },
+    "Refresh rule (starter score, window-safe)": {
+      "n": 18010,
+      "base_rate": 0.4522,
+      "roc_auc": 0.4306,
+      "avg_precision": 0.4083,
+      "p_at_20": 0.4,
+      "p_at_50": 0.46,
+      "p_at_100": 0.49,
+      "p_at_500": 0.364,
+      "lift_at_100": 1.08,
+      "loss_captured_at_500": 0.114
+    }
+  }
+}
